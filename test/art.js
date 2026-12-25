@@ -1,0 +1,38 @@
+const fs = require('fs'), path = require('path'), zlib = require('zlib');
+const src = f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8');
+const { PAL, HALF, SIDE, ART2, WHO2 } = new Function(src('art.js') + src('art2.js') + ';return { PAL, HALF, SIDE, ART2, WHO2 }')();
+const SIZE = { angler: [40, 36], organ: [40, 40], twins: [36, 36], bell: [36, 40], captain: [24, 32], tide: [48, 48] };
+const NEED = 'moth urn diver ray wisp slug slugling statue statueon hermit angler organ twins bell captain tide sword axe sickle chain spear star oldsword key pick bottle bread coat lamp pearl ice flame bolt bubble sparkle'.split(' ');
+const WHO = 'ines toll odd plumb1 plumb2 plumb3 captainmerrow sailor nurse baker'.split(' ');
+const bad = [], full = a => a.half ? a.rows.map(r => r + [...r].reverse().join('')) : a.rows;
+for (const n of NEED) if (!ART2[n]) bad.push(`${n}: missing`);
+for (const n of WHO) if (!WHO2[n] || !['h', 'c', 'd'].every(k => /^#[0-9a-f]{6}$/i.test(WHO2[n][k]))) bad.push(`${n}: missing or bad colours`);
+for (const [n, a] of Object.entries(ART2)) {
+  const [w, h] = SIZE[n] || [16, 16], rows = full(a), pal = { ...PAL, ...a.pal };
+  if (!NEED.includes(n)) bad.push(`${n}: not in the list`);
+  if (rows.length !== h) bad.push(`${n}: ${rows.length} rows, want ${h}`);
+  rows.forEach((r, i) => { if (r.length !== w) bad.push(`${n} row ${i}: width ${r.length}, want ${w}: ${r}`); for (const q of r) if (q !== '.' && !pal[q]) bad.push(`${n} row ${i}: unknown letter ${q}`); });
+}
+const Z = 6, W = 216, H = 262, px = Buffer.alloc(W * Z * H * Z * 3);
+const rgba = c => [1, 3, 5, 7].map(i => c.length > i ? parseInt(c.slice(i, i + 2), 16) : 255);
+const dot = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const [r, g, b, a] = rgba(c); for (let j = 0; j < Z; j++) for (let i = 0; i < Z; i++) { const o = ((y * Z + j) * W * Z + x * Z + i) * 3; [r, g, b].forEach((v, k) => px[o + k] = (v * a + px[o + k] * (255 - a)) / 255); } };
+const draw = (rows, pal, x, y) => rows.forEach((r, j) => [...r].forEach((q, i) => q !== '.' && dot(x + i, y + j, pal[q] || PAL[q] || '#ff00ff')));
+const floors = ['#8f9a9c', '#5b5a6e', '#cdb489', '#3f4668'];
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) dot(x, y, floors[Math.floor(x / 54)]);
+let x = 2, y = 2, tall = 0;
+const place = (rows, pal = {}) => { if (x + rows[0].length + 2 > W) { x = 2; y += tall + 3; tall = 0; } draw(rows, pal, x, y); x += rows[0].length + 2; tall = Math.max(tall, rows.length); };
+const line = () => { x = 2; y += tall + 3; tall = 0; };
+const items = NEED.slice(16), sprite = n => ART2[n] && place(full(ART2[n]), ART2[n].pal);
+NEED.slice(0, 10).forEach(sprite); line();
+NEED.slice(10, 16).forEach(sprite); if (ART2.twins) place(full(ART2.twins).map(r => [...r].reverse().join('')), { ...ART2.twins.pal, t: '#d9443f', T: '#8e2535' }); line();
+for (const n of WHO) if (WHO2[n]) place(full({ half: true, rows: HALF.front }), WHO2[n]); line();
+for (const n of WHO) if (WHO2[n]) place(SIDE, WHO2[n]); line();
+items.forEach(sprite); line();
+place(full({ half: true, rows: HALF.crab })); ['ice', 'bubble'].forEach(n => { if (ART2[n]) { const a = x; place(full({ half: true, rows: HALF.crab })); draw(full(ART2[n]), ART2[n].pal, a, y); } });
+const crc = b => { let c = ~0; for (const v of b) { c ^= v; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); } return ~c >>> 0; };
+const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), l = Buffer.alloc(4), c = Buffer.alloc(4); l.writeUInt32BE(d.length); c.writeUInt32BE(crc(b)); return Buffer.concat([l, b, c]); };
+const used = y + tall + 2, head = Buffer.alloc(13); head.writeUInt32BE(W * Z, 0); head.writeUInt32BE(used * Z, 4); head[8] = 8; head[9] = 2;
+const raw = Buffer.concat(Array.from({ length: used * Z }, (_, j) => Buffer.concat([Buffer.from([0]), px.subarray(j * W * Z * 3, (j + 1) * W * Z * 3)])));
+const out = path.join(__dirname, '../notes/sprites.png'); fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]));
+console.log(bad.length ? bad.join('\n') : `${Object.keys(ART2).length} sprites, ${Object.keys(WHO2).length} people: all valid`); process.exitCode = bad.length ? 1 : 0;

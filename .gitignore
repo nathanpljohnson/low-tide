@@ -1,0 +1,5 @@
+notes/
+SCOPE.md
+.DS_Store
+__pycache__/
+pictures/[1-9]-*.png

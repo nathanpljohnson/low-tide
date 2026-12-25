@@ -1,0 +1,238 @@
+// yard, square, inn
+expect yard1,0
+use 1 0
+exit w
+use 1 0
+use H
+use s
+exit e
+door E
+expect flats2,1
+use 1 0
+use 2 1
+use 3 2
+use 1 0
+door E
+expect in0,0
+use 2 1
+flag a3_bram
+door E
+use 1 0
+expect yard1,0
+// the hulls
+door F
+clear
+// the last hit can knock the bot out of the doorway, so step out and back first
+exit w
+clear
+exit e
+exit w
+use W
+use s
+exit n
+push 4 3 w 1
+push 2 4 n 2
+push 4 5 w 1
+push 2 4 s 1
+use C
+exit s
+use W
+exit e
+exit e
+clear
+exit n
+clear
+use C
+exit s
+exit w
+use D
+exit n
+clear
+use f
+use D
+exit n
+clear
+exit w
+clear
+arm sword
+use C
+exit e
+use I
+use I
+use I
+use I
+exit e
+clear
+use B
+use B
+use B
+use B
+use Q
+exit e
+use C
+use y
+exit w
+exit n
+use r
+use f
+exit w
+clear
+flag a3_twins
+door F
+expect yard1,0
+flag a3_salt
+use B
+use B
+use B
+use f
+exit e
+flag a3_lit
+use 1 0
+use H
+door E
+// the Blacks
+expect pitch1,4
+clear
+exit n
+clear
+exit w
+clear
+use B
+use B
+use B
+use B
+use s
+use C
+flag a3_ship1
+exit e
+use 1 0
+flag a3_odd
+exit e
+clear
+use i
+use Q
+exit n
+use C
+exit s
+exit w
+exit n
+hook 4 5 w
+hook 2 2 e
+clear
+exit n
+use 1 0
+use f
+door E
+// Sarrow
+expect sarrow1,4
+use 1 0
+exit n
+use 1 0
+use 2 1
+use f
+door E
+use 1 0
+use 2 1
+door E
+exit w
+use 1 0
+door E
+use 1 0
+use H
+use 1 0
+door E
+door F
+use 1 0
+flag a3_ship3
+door E
+door E
+use 1 0
+flag a3_ship2
+door E
+exit e
+exit n
+use p
+use 1 0
+use 2 1
+exit w
+use p
+use 1 0
+exit e
+exit n
+clear
+exit n
+use l
+use 1 0
+exit s
+exit s
+exit s
+exit e
+use 1 0
+door E
+use 1 0
+flag got_a3_hat
+door E
+use 1 0
+flag a3_hatted
+exit w
+use f
+exit n
+exit n
+exit n
+door E
+// the Table House
+expect tables1,4
+use l
+use 1 0
+exit w
+use p
+use t
+use y
+exit n
+clear
+use C
+use u
+exit s
+exit e
+exit e
+hook 4 6 n x
+clear
+exit n
+clear
+use C
+exit s
+exit w
+use f
+exit n
+clear
+use t
+use D
+exit n
+spell hush
+clear
+exit w
+use t
+use p
+use x
+use p
+use x
+flag a3_tideclock
+exit e
+exit e
+use y
+use m
+use C
+exit w
+exit n
+use l
+use Q
+exit e
+use C
+exit w
+use f
+exit n
+clear
+flag a3_merrow
+use 1 0
+door F
+flag a3_end

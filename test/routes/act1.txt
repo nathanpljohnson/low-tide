@@ -1,0 +1,113 @@
+use 1
+exit n
+clear
+use C
+exit e
+use C
+exit e
+exit e
+fall
+exit e
+use 1
+exit e
+use C
+exit s
+use 1
+use 2 1
+door G
+use 1
+door E
+exit e
+use C
+use 1
+exit w
+door G
+use 1
+door E
+use f
+exit w
+exit s
+exit w
+door E
+use 1
+door E
+use f
+exit e
+exit e
+clear
+exit s
+use C
+exit n
+use A
+exit e
+clear
+use f
+door E
+exit w
+clear
+use C
+exit e
+exit n
+clear
+use R
+exit w
+use C
+exit e
+use D
+exit n
+clear
+use C
+exit s
+exit e
+hook 2 3 e
+exit e
+clear
+use f
+exit s
+clear
+use C
+exit n
+use D
+use f
+exit n
+clear
+door F
+use f
+exit w
+exit w
+until back0,2
+exit n
+exit n
+clear
+until flats1,2
+exit s
+hook 5 2 s
+exit s
+use f
+door E
+exit w
+hook 4 4 s x
+exit n
+clear
+use C
+exit s
+exit e
+exit e
+clear
+use C
+use K
+exit n
+exit s
+exit w
+use f
+use D
+exit n
+hook 5 5 n
+exit n
+clear
+use f
+exit n
+clear
+door F
+use m
+use y

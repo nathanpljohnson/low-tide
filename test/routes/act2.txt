@@ -1,0 +1,179 @@
+// the Drain
+exit s
+hook 3 3 e
+exit e
+use C
+use f
+exit w
+exit s
+flag a2_lamp
+clear
+exit s
+use 1
+flag a2_letter1
+clear
+exit s
+clear
+exit s
+use f
+use s
+door E
+// Plumb
+expect plumb1,1
+use 1
+exit n
+use 1
+door F
+use 1
+door E
+door E
+use 1
+door E
+exit e
+use x
+use 1
+door E
+use 1
+door E
+door F
+use 1
+door E
+exit w
+exit s
+use 1
+exit n
+exit w
+use 1
+exit e
+door F
+use 1
+expect plumb2,0
+flag a2_alive
+exit w
+exit w
+use f
+door G
+// the Cistern
+clear
+exit w
+push 4 3 s 2
+use C
+exit e
+exit n
+clear
+exit e
+clear
+use C
+exit w
+use D
+exit n
+clear
+use C
+arm sword
+exit n
+exit e
+use C
+flag got_rime
+use W
+exit n
+push 3 5 n 2
+use W
+push 7 5 n 3
+use W
+exit w
+clear
+use f
+exit w
+clear
+flag a2_letter2
+door F
+expect plumb0,0
+use f
+exit e
+use 1
+exit s
+door E
+// the Organ Works
+expect drain1,5
+exit e
+clear
+exit w
+exit e
+use W
+exit e
+clear
+use f
+door F
+expect organ1,4
+clear
+use m
+exit w
+use C
+exit e
+exit n
+clear
+exit e
+push 3 6 n 4
+clear
+exit n
+clear
+use C
+arm sword
+use R
+exit w
+clear
+use Q
+exit s
+use R
+exit w
+use 1
+exit e
+exit n
+use R
+exit n
+clear
+use C
+arm sword
+exit n
+hook 4 2 w x
+arm sword
+use f
+exit e
+clear
+flag a2_organ
+door F
+expect drain3,5
+use f
+exit w
+clear
+exit e
+exit w
+use W
+exit w
+use f
+door E
+exit n
+use 1
+use 2 1
+exit s
+door E
+expect drain1,5
+// the lower Drain
+use R
+exit s
+clear
+use Q
+exit w
+use C
+exit e
+exit s
+clear
+exit s
+use f
+use S
+exit s
+clear
+flag a2_bell
+door F
+expect drain5,9
+flag a2_done

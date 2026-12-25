@@ -1,0 +1,140 @@
+expect deep0,1
+use f
+exit e
+use 1
+use 2 1
+exit n
+clear
+hook 4 4 n
+use 1
+flag a4_p1
+hook 3 2 s
+use Q
+exit w
+use s
+use C
+exit e
+exit e
+clear
+use I
+use 1
+flag a4_p3
+exit s
+clear
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use 1
+use 1
+flag a4_p2
+exit w
+flag a4_out
+flag got_flood
+exit s
+clear
+use K
+exit s
+clear
+// walking out and back resets any block the fight knocked about
+exit n
+exit s
+clear
+push 1 3 e 2
+push 8 3 w 2
+exit s
+use f
+door E
+expect bed0,0
+use 1
+use A
+exit e
+clear
+use Q
+exit s
+use C
+exit n
+exit e
+clear
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use W
+use B
+use B
+use B
+exit s
+clear
+hook 4 1 s x
+exit e
+clear
+use Q
+use C
+exit s
+use x
+use f
+arm star
+exit w
+clear
+flag a4_stayed
+door F
+use 1
+flag a4_ines
+use p
+use f
+exit e
+clear
+exit e
+clear
+flag a4_echo
+use f
+exit e
+clear
+flag a4_tide
+flag a4_lit
+// the three endings: each object asks "are you sure", and the bot says yes half the time
+use y
+use h
+use l
+use y
+use h
+use l
+use y
+use h
+use l
+use y
+use h
+use l
+use y
+use h
+use l
+use y
+use h
+use l
+use y
+use h
+use l
+use y
+use h
+use l
+flag ending
+exit e
+exit e
+use 1
+flag a4_done
