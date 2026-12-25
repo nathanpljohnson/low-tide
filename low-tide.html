@@ -2430,7 +2430,7 @@ u=U;w=p.xz+off;h=p.y;s=K.x;gl_Position=VP*vec4(w.x,p.y+lift+SW(w),w.y,1.);}`;
 const LIT3 = `uniform sampler2D lit,occ;uniform vec3 dim;uniform vec4 amb;
 vec3 LL(vec2 w){vec2 q=clamp(w,vec2(1.),vec2(159.,127.));float d=length(w-q);return mix(texture2D(lit,vec2(q.x/160.,1.-(q.y+16.)/144.)).rgb*2.5*mix(1.,exp(-max(0.,d-3.)/dim.x)*dim.y,step(1.5,d)),amb.rgb*(dim.y<.6?.16:1.),amb.a*clamp(d/22.,0.,1.));}
 float OC(vec2 w){return texture2D(occ,w/vec2(160.,128.)).r;}`;
-const F_ROOM = `precision highp float;varying vec2 u,w;varying float s,kd,h;uniform sampler2D tex,art,fld,mir;uniform float cur,T,clip,rich,wet;uniform vec2 res,wo;uniform vec3 eye,skyc;${LIT3}
+const F_ROOM = `precision highp float;varying vec2 u,w;varying float s,kd,h;uniform sampler2D tex,art,fld,mir;uniform float cur,T,clip,rich,wet,dry;uniform vec2 res,wo;uniform vec3 eye,skyc;${LIT3}
 float N(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float V(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(N(i),N(i+vec2(1.,0.)),f.x),mix(N(i+vec2(0.,1.)),N(i+1.),f.x),f.y);}
 float FL(vec2 p){return cur*(texture2D(fld,p/vec2(160.,128.)).r-.502)*7.5;}
 vec2 SL(vec2 p){return vec2(FL(p+vec2(1.5,0.))-FL(p-vec2(1.5,0.)),FL(p+vec2(0.,1.5))-FL(p-vec2(0.,1.5)));}
@@ -2446,7 +2446,7 @@ float lap=FL(pw+vec2(2.,0.))+FL(pw-vec2(2.,0.))+FL(pw+vec2(0.,2.))+FL(pw-vec2(0.
 c=mix(bed*vec3(.62,.86,.98),vec3(.12,.42,.54),.36)*(1.05+ca*vec3(1.9,2.3,2.1));c*=1.-clamp((gp.x+gp.y)*.22,-.35,.35);
 float sh=0.;if(in_){sh=max(max(OC(pw+vec2(0.,-3.)),OC(pw+vec2(3.,0.))),max(OC(pw-vec2(3.,0.)),OC(pw+vec2(0.,3.))));}
 vec3 d=normalize(eye-vec3(w.x,h,w.y));float f=pow(1.-max(0.,normalize(vec3(-n.x*.5,1.,-n.y*.5)).y*d.y),2.);mixr=clamp(.3+f*.8,0.,.75);rc=MR(vec2(n.x*.012,n.y*.016));add=l*step(.985,CA(pw*1.7+wo+40.)*.6+n.x*.5+n.y*.18)*.5;}}
-else if(rich>.5&&wet>.01&&kd<.5&&h<1.4&&h>-1.2&&s>.8){vec2 b=pw+wo;float m=V(b*.034)*.62+V(b*.083+7.)*.28+V(b*.21)*.1,ed=in_?1.:0.;float dp=smoothstep(.47,.6,m)*wet,pd=smoothstep(.6,.615,m)*wet;c*=mix(vec3(1.),vec3(.70,.69,.74),dp);vec2 n=SL(pw)*.8+WV(b*1.6)*.05;vec3 d=normalize(eye-vec3(w.x,0.,w.y));float f=pow(1.-d.y,1.5);mixr=pd*clamp(.48+f*.7,0.,.76)+(dp-pd)*max(0.,dp)*.10;rc=cur>.5?MR(vec2(n.x*.012,n.y*.016)):skyc*.7;rc*=.66+.5*V(vec2(b.x*.045+T*.06,b.y*.08))+.12*V(b*.16-T*.05);add=l*pd*step(m,.627)*.16;}
+else if(rich>.5&&dry+wet>.01&&kd<.5&&h<1.4&&h>-1.2&&s>.8){vec2 b=pw+wo;float m=V(b*.034)*.62+V(b*.083+7.)*.28+V(b*.21)*.1,ed=in_?1.:0.;float lm=mix(.82,.6,wet),dp=wet>.01?smoothstep(lm-.13,lm,m):0.,pd=wet>.01?smoothstep(lm,lm+.015,m):0.;float rb=sin((b.y+V(b*.045)*26.+V(b*.012)*30.)*1.05);c*=1.+dry*(1.-dp)*smoothstep(.38,.62,V(b*.028+31.))*(rb>.55?.085:rb<-.55?-.085:0.);c*=mix(vec3(1.),vec3(.70,.69,.74),dp);vec2 n=SL(pw)*.8+WV(b*1.6)*.05;vec3 d=normalize(eye-vec3(w.x,0.,w.y));float f=pow(1.-d.y,1.5);mixr=pd*clamp(.48+f*.7,0.,.76)+(dp-pd)*max(0.,dp)*.10;rc=cur>.5?MR(vec2(n.x*.012,n.y*.016)):skyc*.7;rc*=.66+.5*V(vec2(b.x*.045+T*.06,b.y*.08))+.12*V(b*.16-T*.05);add=l*pd*step(m,lm+.027)*.16;}
 if(h<-6.&&kd<4.)c*=max(0.,1.+(h+6.)/16.);vec3 o=c*l*s*a;float m=max(o.r,max(o.g,o.b));if(m>.7)o*=(.7+(m-.7)*.32)/m;o=mix(o,rc,mixr*(1.-red*.92))+add*(1.-red);if(kd>.5&&kd<1.5)o=mix(o,vec3(.74,.22,.22),red*.6);gl_FragColor=vec4(o,1.);}`;
 const V_CARD = `precision highp float;attribute vec3 P;attribute vec2 U;attribute vec3 K;uniform mat4 VP;uniform vec4 sw;float SW(vec2 p){vec2 q=p+vec2(-80.,sw.y);float a=abs(q.x);return sw.x*(sin(q.y*.017+sw.z)*2.4+sw.w*q.x*.2+max(0.,a-80.)*.16*sin(q.y*.02+sw.z*1.2-a*.02));}varying vec2 u,w;varying float s,h;void main(){u=U;w=K.yz;s=K.x;h=P.y;vec3 p=P;p.y+=SW(w);gl_Position=VP*vec4(p,1.);}`;
 const F_CARD = `precision highp float;varying vec2 u,w;varying float s,h;uniform sampler2D tex;uniform float ghost,rich,clip;${LIT3}
@@ -2632,7 +2632,7 @@ function deepDraw(bind, set) {
   const back = S.area === 'back', ot = outside(), amb = [...(ot ? [1.02, .9, .78] : [.6, .62, .8]), back ? 1 : Math.min(1, pull * 1.6)]; bank += (((G.lean && (G.lean.warn > 14 ? -.25 : 1) * G.lean.d) || 0) - bank) * .07; 
   const R = rich() && !G.slide, sk = ot ? airTint() : set.sky.map((c, i) => c * 1.2 + [.07, .1, .15][i]), wt = R ? wetness() * Math.max(0, 1 - pull * 8) : 0, sf = surface(), mirror = R && !back && pull < .1 && (wt || sf); let vp = cam.vp, clip = -999;
   const L = u => { g.uniformMatrix4fv(u.VP, false, vp); if (u.clip) g.uniform1f(u.clip, clip); if (u.rich) g.uniform1f(u.rich, R ? 1 : 0); if (u.lit) g.uniform1i(u.lit, 2); if (u.occ) g.uniform1i(u.occ, 1); if (u.amb) g.uniform4f(u.amb, ...amb); if (u.sw) g.uniform4f(u.sw, back ? 1 : 0, S.y * 128, frame / 60 * 1.7, bank); };
-  const setRoom = (u, r, W, H) => { L(u); g.uniform1i(u.art, 0); g.uniform1i(u.fld, 4); g.uniform1i(u.tex, 6); g.uniform1i(u.mir, 9); g.uniform1f(u.T, frame / 60); g.uniform1f(u.lift, 0); g.uniform1f(u.rich, r); g.uniform1f(u.wet, r ? wt : 0); g.uniform2f(u.res, W, H); g.uniform2f(u.wo, S.x * 160, S.y * 128); g.uniform3f(u.eye, ...cam.E); g.uniform3f(u.skyc, ...sk); };
+  const setRoom = (u, r, W, H) => { L(u); g.uniform1i(u.art, 0); g.uniform1i(u.fld, 4); g.uniform1i(u.tex, 6); g.uniform1i(u.mir, 9); g.uniform1f(u.T, frame / 60); g.uniform1f(u.lift, 0); g.uniform1f(u.rich, r); g.uniform1f(u.wet, r ? wt : 0); g.uniform1f(u.dry, r && ot && theme().style === 'sand' ? 1 : 0); g.uniform2f(u.res, W, H); g.uniform2f(u.wo, S.x * 160, S.y * 128); g.uniform3f(u.eye, ...cam.E); g.uniform3f(u.skyc, ...sk); };
   bind(9, null); if (mirror) {
     const M = new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 2 * sf, 0, 1]); vp = mul4(cam.vp, M); clip = .9; g.bindFramebuffer(g.FRAMEBUFFER, LUX.mir.b); g.viewport(0, 0, 400, 360); g.clearColor(...sk, 1); g.enable(g.DEPTH_TEST); g.disable(g.BLEND); g.depthMask(true); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
     g.useProgram(D.room.p); setRoom(D.room.u, 0, 400, 360); bind(6, D.now.t); g.uniform2f(D.room.u.off, 0, 0); g.uniform1f(D.room.u.cur, 1); g.uniform3f(D.room.u.dim, 60, .8, 0); drawRoom(D.now);
@@ -2686,7 +2686,9 @@ function bounce(bind, run, pos, col) {
   bind(9, up); run(X.gather, X.gi, u => g.uniform1i(u.up, 9)); bind(2, null); bind(9, null); bind(8, X.gi.t);
 }
 function mist(run, amb) { const { g } = GL; run(LUX.fogp, LUX.fog, u => { g.uniform1i(u.lit, 2); g.uniform1i(u.occ, 1); g.uniformMatrix3fv(u.inv, false, cam.inv); g.uniform3f(u.eye, ...cam.E); g.uniform3f(u.base, ...amb.map(c => c * 1.05 + .34)); g.uniform1f(u.T, frame / 60); const b = shaft(); g.uniform4f(u.beam, b ? b[0] : 0, b ? b[1] : 0, 15, b ? .36 : 0); g.uniform1f(u.amt, Math.max(0, 1 - pull * 3) * (S.area === 'back' ? .3 : outside() ? .42 : .7)); }); }
-const wetness = () => outside() ? (S.area === 'back' ? 0 : 1) : G.g.some(c => 'Ww'.includes(c)) ? .8 : 0;
+// The sea left forty years ago: high ground is dry, low ground only a little damp.
+const WET = { shore: 1, night: 1, bed: 1 };
+const wetness = () => outside() ? WET[S.area] || (S.area === 'flats' && S.y > 1 ? S.act > 2 ? .4 : .2 : 0) : G.g.some(c => 'Ww'.includes(c)) ? .8 : 0;
 let shaftAt = null, shaftOf = '';
 function shaft() {
   const k = key(); if (k === shaftOf) return shaftAt; shaftOf = k; shaftAt = null; if (outside() || G.g.some(c => 'fJl'.includes(c))) return null;
