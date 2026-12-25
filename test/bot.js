@@ -15,7 +15,7 @@ for (const [a, m] of Object.entries(MAPS)) for (const [k, s] of Object.entries(m
   if (s.g.includes('C') && !s.chest) { bad++; console.log('chest', a, k); }
 }
 let log = {}, inside = {}, frames;
-function step(i = {}) {
+function step(i = {}) { if (i && fighting) { const p = X.G.p; i = { ...i, x: (p.x < 14 && i.x < 0) || (p.x > 146 && i.x > 0) ? 0 : i.x, y: (p.y < 12 && i.y < 0) || (p.y > 112 && i.y > 0) ? 0 : i.y }; }
   if (X.G.dlg) { if (X.G.dlg.i >= X.G.dlg.lines.length - 1 && X.G.dlg.choices) choose(X.G.dlg.choices[0][0] === 'Stay here' ? 0 : X.G.dlg.choices.length - 1 && Math.random() < .5 ? 1 : 0); else advance(); return; }
   if (X.G.level) return pick([0, 1, 3, 0, 2, 1][X.S.lvl % 6]);
   if (X.G.over) { const K = X.S.area + X.S.x + ',' + X.S.y; log[K] = (log[K] || 0) + 1; if (log[K] > 25 * N) throw Error('too many deaths ' + K); return retry(); }
@@ -33,12 +33,14 @@ function toward(n) {
   const i = Math.abs(dx) > Math.abs(dy) ? { x: Math.sign(dx) } : { y: Math.sign(dy) };
   if ('ko'.includes(G.g[n]) && !p.atk) { step(i); step({ A: X.G.p.atk ? 0 : 1 }); } else step(i);
 }
-function fight() {
+let fighting = false, whiffs = 0, foeHp = 0;
+function fight() { const h = X.G.ents.reduce((t, e) => t + e.hp, 0); if (whiffs < 3000) whiffs = h < foeHp ? 0 : whiffs + 1; foeHp = h; fighting = true; try { return brawl(); } finally { fighting = false; } }
+function brawl() {
   const { G, S } = X; if (!G.ents.length || G.dlg || G.over || G.level) return step(); const p = G.p;
   if (!G.m.lock && (p.x < 14 || p.x > 146 || p.y < 14 || p.y > 108)) return step({ x: Math.sign(80 - p.x) * +(p.x < 14 || p.x > 146), y: Math.sign(64 - p.y) * +(p.y < 14 || p.y > 108) });
   const e = [...G.ents].sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).find(e => !e.burrow) || G.ents[0];
   const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy), tel = G.ents.find(o => o.tell > 0 && Math.hypot(o.x - p.x, o.y - p.y) < 60);
-  if (skill === 'mash') { if (d > 17) { const path = bfs(c => c === ((e.y / 16 | 0) * 10 + (e.x / 16 | 0)), 1); return path && path.length > 2 ? toward(path[1]) : step({ x: dx / d, y: dy / d, A: 0 }); } return step({ x: Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0, y: Math.abs(dy) >= Math.abs(dx) ? Math.sign(dy) : 0, A: 1 }); }
+  if (skill === 'mash' || whiffs >= 3000) { if (d > 17) { const path = bfs(c => c === ((e.y / 16 | 0) * 10 + (e.x / 16 | 0)), 1); return path && path.length > 2 ? toward(path[1]) : step({ x: dx / d, y: dy / d, A: 0 }); } return step({ x: Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0, y: Math.abs(dy) >= Math.abs(dx) ? Math.sign(dy) : 0, A: 1 }); }
   const face = { x: Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0, y: Math.abs(dy) >= Math.abs(dx) ? Math.sign(dy) : 0 };
   const shot = G.shots.find(s => !s.mine && Math.hypot(s.x - p.x, s.y - p.y) < 24); if (shot && !p.atk) { const a = shot.x - p.x, b = shot.y - p.y; step(Math.abs(a) > Math.abs(b) ? { x: Math.sign(a) } : { y: Math.sign(b) }); return step({ A: 1 }); }
   if (e.lit || (e.warn && d < 26) || (e.burrow && d < 26) || ((e.act > 0) && !'d'.includes(e.k) && d < 46)) { const s = e.k === 'b' || e.k === 'X' ? (e.dir[0] ? { y: dy > 0 ? -1 : 1 } : { x: dx > 0 ? -1 : 1 }) : { x: -dx / d, y: -dy / d }; return step(s); }
@@ -48,13 +50,14 @@ function fight() {
   if ((e.k === 'Y' || e.k === 'c') && e.burrow) return step();
   const path = bfs(c => c === ((e.y / 16 | 0) * 10 + (e.x / 16 | 0)), 1); if (path && path.length > 2) toward(path[1]); else step({ x: dx / d, y: dy / d });
 }
-function run(st) {
+function strayed(K0) { const a = K0.replace(/[^a-z]/g, ''), r = K0.slice(a.length), [x, y] = r.split(',').map(Number); return X.S.area === a && !MAPS[a][r].boss && Math.abs(X.S.x - x) + Math.abs(X.S.y - y) === 1; }
+function run(st) { whiffs = 0;
   const [k, a, b] = st; if (k === 'hook') hooked[key()] = st; cur = st.join(' '); hist.push(cur + '@' + key()); let K0 = key(), n = 0;
   const settle = () => { while (X.G.dlg || X.G.level || X.G.over || X.G.slide || X.G.fade || X.G.lvlwait) step(); };
   const lim = () => { if (++n > 40000) { const { G } = X; throw Error('stuck: ' + cur + ' at ' + key() + ' p' + [G.p.x | 0, G.p.y | 0] + ' ents ' + JSON.stringify(G.ents) + JSON.stringify(G.p) + G.stop + ' ' + X.S.hp + '\n' + G.g.join('').match(/.{10}/g).join('\n')); } };
   settle(); K0 = key();
   const back = () => { const [a0, c0] = K0.match(/([a-z]+)(.*)/).slice(1), [x0, y0] = c0.split(',').map(Number); if (X.S.area !== a0) { warp(a0, x0, y0, 4, 4); drift++; return settle(); } const dx = x0 - X.S.x, dy = y0 - X.S.y; const d = dx > 0 ? 'e' : dx < 0 ? 'w' : dy > 0 ? 's' : 'n'; let g = 0; const at0 = key(); while (key() === at0 && g++ < 9000) { settle(); const path = bfs(c => ({ n: [4, 5], s: [74, 75], w: [30, 40], e: [39, 49] }[d]).includes(c), 1); if (path && path.length > 1) toward(path[1]); else if (!path && g > 2000 && hooked[at0]) { g = 0; run(hooked[at0]); } else step({ x: V2[d][0], y: V2[d][1] }); } settle(); };
-  if (k === 'clear') { while (X.G.ents.length || X.G.wave) { lim(); fight(); if (key() !== K0) back(); } settle(); return; }
+  if (k === 'clear') { while (X.G.ents.length || X.G.wave || strayed(K0)) { lim(); if (key() === K0) fight(); if (key() !== K0) back(); } settle(); return; }
   if (k === 'exit') { const cells = { n: [4, 5], s: [74, 75], w: [30, 40], e: [39, 49] }[a], [dx, dy] = V2[a]; while (key() === K0) { lim(); settle(); if (key() !== K0) break; const { G } = X; const near = G.ents.find(e => !e.burrow && Math.hypot(e.x - G.p.x, e.y - G.p.y) < 40); if (near && X.S.arm && n < 20000) { fight(); continue; } const path = bfs(c => cells.includes(c), X.S.arm); if (!path) { if (n > 3000 && hooked[K0]) { n = 0; run(hooked[K0]); continue; } step(); continue; } if (path.length > 1) toward(path[1]); else step({ x: dx, y: dy }); }
     settle(); if (X.S.area === 'low' && K0.startsWith('bed')) return; const [x0, y0] = K0.replace(/[a-z]+/, '').split(',').map(Number); if (!K0.startsWith(X.S.area) || (X.S.x !== x0 + dx || X.S.y !== y0 + dy)) { back(); return run(st); } return; }
   const adj = ch => { const { G } = X; const t = /\d/.test(ch) ? null : G.g.map((c, i) => c === ch ? i : -1).filter(i => i >= 0), np = /\d/.test(ch) ? [((G.npcs[b || 0].y / 16 | 0) * 10 + (G.npcs[b || 0].x / 16 | 0))] : t; return np; };
