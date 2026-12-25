@@ -17,6 +17,8 @@ function tdart() {
     R(8, 0, 30, 24, K); R(9, 1, 28, 22, '#3a384e'); R(9, 1, 28, 3, '#8b8aa2'); R(9, 20, 28, 3, '#5b5a6e'); R(11, 5, 24, 14, '#0e0c18'); R(20, 14, 14, 4, '#b8a888'); R(20, 13, 4, 2, '#f4efe0'); for (let a = 12; a < 36; a += 4) { R(a, 4, 2, 16, '#6c7690'); R(a, 4, 1, 16, '#aeb8c8'); }
     x.drawImage(sprite(HALF.bigcrab, 1, { o: '#d08a6a', O: '#8a4a40', y: '#f4cf62' }), 2, 14);
   });
+  draw('bottle', 10, 14, R => { R(1, 5, 8, 9, '#1f5a5c'); R(3, 2, 4, 4, '#1f5a5c'); R(2, 6, 6, 7, '#6fd0bc'); R(4, 3, 2, 3, '#6fd0bc'); R(2, 6, 1, 6, '#d8fff4'); R(4, 7, 3, 5, '#fff6e0'); R(4, 9, 3, 1, '#b89a78'); R(3, 0, 4, 3, '#c8945a'); R(3, 0, 4, 1, '#e8b87a'); });
+  for (const [k, a, b] of [['cup', '#2f6a78', '#58c8c0'], ['cuplit', '#a4ece2', '#ffffff']]) draw(k, 26, 18, R => { R(0, 5, 8, 9, '#8a4a40'); R(18, 4, 8, 9, '#8a4a40'); R(1, 5, 6, 3, '#d08a6a'); R(19, 4, 6, 3, '#d08a6a'); R(5, 10, 16, 6, a); R(8, 8, 10, 9, a); R(9, 10, 7, 3, b); });
   draw('a4sword', 10, 22, R => { R(3, 0, 4, 14, K); R(4, 0, 2, 14, PAL.m); R(4, 0, 1, 14, PAL.w); R(4, 0, 2, 3, N); R(1, 4, 8, 3, K); R(2, 5, 6, 1, PAL.y); R(1, 14, 8, 2, '#7d7c69'); });
   draw('a4rope', 8, 96, R => { for (let i = 0; i < 96; i += 4) { R(2, i, 4, 4, K); R(3, i, 2, 4, '#d8b080'); R(3, i, 1, 2, '#f0d8a8'); } });
   draw('a4bub', 30, 28, (R, x) => { x.fillStyle = 'rgba(190,250,240,.35)'; x.beginPath(); x.ellipse(15, 14, 14, 13, 0, 0, 7); x.fill(); x.strokeStyle = '#e8fffa'; x.stroke(); x.drawImage(SP.juna.s[0], 7, 7); R(7, 5, 5, 1, '#fff'); R(5, 7, 1, 4, '#fff'); });
@@ -24,7 +26,7 @@ function tdart() {
 }
 
 scr('sand', 0, 0, { n: 'E', e: '.' }, ['..#..#..', '..#..#..', '........', '........', '.1#..#2.', 'f.#..#..'], { enter: 'a3_cells', name: 'the cells', doors: { E: ['sarrow', 0, 2, 7, 4] }, npc: { 1: { s: 'guard', talk: 'a3_cellguard' }, 2: { s: 'orla', talk: 'a3_cellorla' } } });
-scr('sand', 1, 0, { w: '.', e: '.' }, ['o......o', '...##...', '...##...', '........', '...##...', 'o..##..o'], { foes: [['hermit', 7, 2], ['hermit', 3, 6], ['slug', 7, 5], ['ray', 5, 4]] });
+scr('sand', 1, 0, { w: '.', e: '.' }, ['o......o', '...##...', '...##...', '........', '...##...', 'o..##..s'], { sign: ['Cell Nine\'s wall, or what\'s left of it. Somebody\'s scratched a list of soups. It\'s all one soup.', 'Under it, in a different hand: "I made up a tune about the soup. It goes up, and then it comes down."'], foes: [['hermit', 7, 2], ['hermit', 3, 6], ['slug', 7, 5], ['ray', 5, 4]] });
 scr('sand', 2, 0, { w: '.' }, ['p......p', '........', '........', '........', '........', 'p......p'], { enter: 'a3_sand', name: 'the sand', dark: .16, lock: 1, boss: ['a3_lodger', 'a3_lodger'], intro: 'a3_lodgerin' });
 scr('low', 2, 0, { n: 'E', w: '.' }, ['W......W', '........', '........', '........', '........', 'WW....WW'], { enter: 'a4_lowin', doors: { E: ['bed', 3, 2, 4, 5, 'a4_back', 'That\'s the way on. You look at it. Your feet don\'t.'] } });
 scr('low', 1, 0, { w: '.', e: '.' }, ['WWWWWWWW', 'WW....WW', '........', '........', 'WW....WW', 'WWWWWWWW'], { enter: 'a4_lowwalk' });

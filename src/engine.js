@@ -202,7 +202,7 @@ function hurt(e, dmg, o, sx, sy) {
   if (e.hp <= 0) kill(e); return true;
 }
 function kill(e) {
-  e.dead = 1; G.ents = G.ents.filter(o => o !== e); puff(e.x, e.y, '#f0e0b0', 14, 2); sfx(e.big ? 'boom' : 'kill'); if (e.big) { G.shake = 24; G.shots = []; G.haz = []; G.ents = G.ents.filter(o => o.big); }
+  e.dead = 1; if (e.k === 'X') G.grave = [e.x, e.y]; G.ents = G.ents.filter(o => o !== e); puff(e.x, e.y, '#f0e0b0', 14, 2); sfx(e.big ? 'boom' : 'kill'); if (e.big) { G.shake = 24; G.shots = []; G.haz = []; G.ents = G.ents.filter(o => o.big); }
   if (e.i !== undefined) (S.dead[key()] = S.dead[key()] || []).push(e.i);
   if (!e.big) { const r = rnd(1), n = e.f.xp < 2 ? 1 : 2 + tier(); if (S.hp < S.max && r < .3) G.drops.push({ k: 'h', x: e.x, y: e.y, t: 500 }); else if (S.mp < S.mmax && r < .5) G.drops.push({ k: 'm', x: e.x, y: e.y, t: 500 }); else if (r < .9) for (let i = 0; i < n; i++) G.drops.push({ k: 's', x: e.x + rnd(12) - 6, y: e.y + rnd(8) - 4, t: 500 }); }
   S.xp += Math.round(e.f.xp * (1 + tier() * .5)); if (S.xp >= need(S.lvl + 1)) G.lvlwait = 20;

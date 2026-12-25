@@ -141,7 +141,7 @@ function overlay() {
   else if (window.menu === 2) { el.className = 'full'; el.innerHTML = `<h2>${AREA[S.area].name[0].toUpperCase() + AREA[S.area].name.slice(1)}</h2>${minimap()}<div class="opts two">${bt('Back', 'm1')}${bt('Your steps', 'm3')}</div>`; }
   else if (window.menu === 3) { el.className = 'full walk'; el.innerHTML = `<canvas width="640" height="${innerWidth > innerHeight ? 400 : 480}"></canvas><div class="opts">${bt('Back', 'm2')}</div>`; walkArt(el.querySelector('canvas')); }
   else if (window.menu === 4) { el.className = 'full menu'; el.innerHTML = `<h2>Comfort</h2><p>Set it up however suits you. None of it changes the story.</p><div class="opts two">${Object.keys(FEEL).map(k => bt(feelLabel(k), 'f-' + k)).join('')}${bt('Back', 'm1')}</div>`; }
-  else { el.className = 'full menu'; el.innerHTML = `<h2>Paused</h2><p>Level ${S.lvl + 1} · Saved automatically</p><p>Stamina ${S.st.sta} · Power ${S.st.pow} · Wisdom ${S.st.wis} · Will ${S.st.wil}${S.picks ? ' · Picks ' + S.picks : ''}</p><div class="opts two">${bt('Back to the game', 'close')}${bt('Map', 'm2')}${S.brine ? bt('Drink brine (' + S.brine + ')', 'brine') : ''}${bt('Sound: ' + (sound ? 'on' : 'off'), 'snd')}${bt('Comfort', 'm4')}${bt('Title screen', 'title')}</div>`; }
+  else { el.className = 'full menu'; el.innerHTML = `<h2>Paused</h2><p>Level ${S.lvl + 1} · Saved automatically${found().length ? ' · Bottles ' + found().length + ' of 10' : ''}</p><p>Stamina ${S.st.sta} · Power ${S.st.pow} · Wisdom ${S.st.wis} · Will ${S.st.wil}${S.picks ? ' · Picks ' + S.picks : ''}</p><div class="opts two">${bt('Back to the game', 'close')}${bt('Map', 'm2')}${S.brine ? bt('Drink brine (' + S.brine + ')', 'brine') : ''}${bt('Sound: ' + (sound ? 'on' : 'off'), 'snd')}${bt('Comfort', 'm4')}${bt('Title screen', 'title')}</div>`; }
 }
 $('#o').addEventListener('click', e => {
   wake(); const b = e.target.closest('button'), i = b && b.dataset.i;
@@ -187,7 +187,7 @@ function teach(on) {
   if (!on || key() !== stuckIn) { stuckIn = on ? key() : ''; stuck = 0; } else if (free && !G.ents.length) stuck += 4;
   pad.classList.toggle('teach', !!(free && !S.flags.walked)); $('[data-b=a]').classList.toggle('teach', !!(free && S.arm && !S.flags.swung)); $('[data-b=juna]').classList.toggle('teach', !!(free && stuck > 5400 && S.act < 5 && !S.flags.a4_done));
 }
-const music = () => titleOn ? 'title' : (() => { const b = G.ents.find(e => e.big); return b ? (b.def && b.def.tune) || 'boss' : G.m.tune || (AREA[S.area] || {}).tune || 'flats'; })();
+const music = () => titleOn ? 'title' : (() => { const b = G.ents.find(e => e.big); return b ? (b.def && b.def.tune) || (b.k === 'Z' ? 'bramfight' : 'boss') : motif() || G.m.tune || (AREA[S.area] || {}).tune || 'flats'; })();
 let last = 0, acc = 0, where = '';
 function loop(t) {
   requestAnimationFrame(loop); acc += Math.min(100, t - last) * soul.rate; last = t;

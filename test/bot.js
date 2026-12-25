@@ -1,5 +1,5 @@
 const vm = require('vm'), fs = require('fs'), src = __dirname + '/../src/';
-const ALL = process.argv[4] === 'all', ACT = +process.argv[4] || 1, files = ['engine', 'world', 'act2', 'act3', 'act4', 'tides', 'giant'].filter(f => fs.existsSync(src + f + '.js'));
+const ALL = process.argv[4] === 'all', ACT = +process.argv[4] || 1, files = ['engine', 'world', 'act2', 'act3', 'act4', 'tides', 'bottles', 'giant'].filter(f => fs.existsSync(src + f + '.js'));
 vm.runInThisContext('var sfx=()=>{};' + files.map(f => fs.readFileSync(src + f + '.js', 'utf8')).join('\n') + ';var X={get S(){return S},set S(v){S=v},get G(){return G}};');
 const N = +process.argv[2] || 20, skill = process.argv[3] || 'ok', V2 = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
 let bad = 0;
@@ -23,7 +23,7 @@ function step(i = {}) {
   if (!X.G.hook && !X.G.dlg && !X.G.fade && !X.G.slide && at(X.G.p.x, X.G.p.y + 3) !== '' && SOLID.has(at(X.G.p.x, X.G.p.y + 3))) { inside[key()] = (inside[key()] || 0) + 1; }
   if (++frames > 60 * 60 * 60) throw Error('timeout ' + key() + ' ' + cur + JSON.stringify([X.G.p, X.G.ents, X.G.hook, X.S.arm, X.G.will, target() && target()[0]]));
 }
-let cur = '', hist = [], drift = 0;
+let cur = '', hist = [], drift = 0, hooked = {};
 function bfs(goal, cutk) {
   const { G } = X, s = ((G.p.y + 3) / 16 | 0) * 10 + (G.p.x / 16 | 0), q = [s], prev = { [s]: -1 };
   while (q.length) { const c = q.shift(); if (goal(c)) { const path = []; let k = c; while (k !== -1) { path.unshift(k); k = prev[k]; } return path; } for (const [dx, dy] of Object.values(V2)) { const x = c % 10 + dx, y = (c / 10 | 0) + dy, n = y * 10 + x; if (x < 0 || y < 0 || x > 9 || y > 7 || n in prev) continue; const t = G.g[n], w = !SOLID.has(t) || (cutk && 'ko'.includes(t)); if (!w || G.npcs.some(o => Math.abs(o.x - x * 16 - 8) < 9 && Math.abs(o.y - y * 16 - 8) < 9)) continue; prev[n] = c; q.push(n); } }
@@ -49,13 +49,13 @@ function fight() {
   const path = bfs(c => c === ((e.y / 16 | 0) * 10 + (e.x / 16 | 0)), 1); if (path && path.length > 2) toward(path[1]); else step({ x: dx / d, y: dy / d });
 }
 function run(st) {
-  const [k, a, b] = st; cur = st.join(' '); hist.push(cur + '@' + key()); let K0 = key(), n = 0;
+  const [k, a, b] = st; if (k === 'hook') hooked[key()] = st; cur = st.join(' '); hist.push(cur + '@' + key()); let K0 = key(), n = 0;
   const settle = () => { while (X.G.dlg || X.G.level || X.G.over || X.G.slide || X.G.fade || X.G.lvlwait) step(); };
   const lim = () => { if (++n > 40000) { const { G } = X; throw Error('stuck: ' + cur + ' at ' + key() + ' p' + [G.p.x | 0, G.p.y | 0] + ' ents ' + JSON.stringify(G.ents) + JSON.stringify(G.p) + G.stop + ' ' + X.S.hp + '\n' + G.g.join('').match(/.{10}/g).join('\n')); } };
   settle(); K0 = key();
-  const back = () => { const [a0, c0] = K0.match(/([a-z]+)(.*)/).slice(1), [x0, y0] = c0.split(',').map(Number); if (X.S.area !== a0) { warp(a0, x0, y0, 4, 4); drift++; return settle(); } const dx = x0 - X.S.x, dy = y0 - X.S.y; const d = dx > 0 ? 'e' : dx < 0 ? 'w' : dy > 0 ? 's' : 'n'; let g = 0; const at0 = key(); while (key() === at0 && g++ < 9000) { settle(); const path = bfs(c => ({ n: [4, 5], s: [74, 75], w: [30, 40], e: [39, 49] }[d]).includes(c), 1); if (path && path.length > 1) toward(path[1]); else step({ x: V2[d][0], y: V2[d][1] }); } settle(); };
+  const back = () => { const [a0, c0] = K0.match(/([a-z]+)(.*)/).slice(1), [x0, y0] = c0.split(',').map(Number); if (X.S.area !== a0) { warp(a0, x0, y0, 4, 4); drift++; return settle(); } const dx = x0 - X.S.x, dy = y0 - X.S.y; const d = dx > 0 ? 'e' : dx < 0 ? 'w' : dy > 0 ? 's' : 'n'; let g = 0; const at0 = key(); while (key() === at0 && g++ < 9000) { settle(); const path = bfs(c => ({ n: [4, 5], s: [74, 75], w: [30, 40], e: [39, 49] }[d]).includes(c), 1); if (path && path.length > 1) toward(path[1]); else if (!path && g > 2000 && hooked[at0]) { g = 0; run(hooked[at0]); } else step({ x: V2[d][0], y: V2[d][1] }); } settle(); };
   if (k === 'clear') { while (X.G.ents.length || X.G.wave) { lim(); fight(); if (key() !== K0) back(); } settle(); return; }
-  if (k === 'exit') { const cells = { n: [4, 5], s: [74, 75], w: [30, 40], e: [39, 49] }[a], [dx, dy] = V2[a]; while (key() === K0) { lim(); settle(); if (key() !== K0) break; const { G } = X; const near = G.ents.find(e => !e.burrow && Math.hypot(e.x - G.p.x, e.y - G.p.y) < 40); if (near && X.S.arm && n < 20000) { fight(); continue; } const path = bfs(c => cells.includes(c), X.S.arm); if (!path) { step(); continue; } if (path.length > 1) toward(path[1]); else step({ x: dx, y: dy }); }
+  if (k === 'exit') { const cells = { n: [4, 5], s: [74, 75], w: [30, 40], e: [39, 49] }[a], [dx, dy] = V2[a]; while (key() === K0) { lim(); settle(); if (key() !== K0) break; const { G } = X; const near = G.ents.find(e => !e.burrow && Math.hypot(e.x - G.p.x, e.y - G.p.y) < 40); if (near && X.S.arm && n < 20000) { fight(); continue; } const path = bfs(c => cells.includes(c), X.S.arm); if (!path) { if (n > 3000 && hooked[K0]) { n = 0; run(hooked[K0]); continue; } step(); continue; } if (path.length > 1) toward(path[1]); else step({ x: dx, y: dy }); }
     settle(); if (X.S.area === 'low' && K0.startsWith('bed')) return; const [x0, y0] = K0.replace(/[a-z]+/, '').split(',').map(Number); if (!K0.startsWith(X.S.area) || (X.S.x !== x0 + dx || X.S.y !== y0 + dy)) { back(); return run(st); } return; }
   const adj = ch => { const { G } = X; const t = /\d/.test(ch) ? null : G.g.map((c, i) => c === ch ? i : -1).filter(i => i >= 0), np = /\d/.test(ch) ? [((G.npcs[b || 0].y / 16 | 0) * 10 + (G.npcs[b || 0].x / 16 | 0))] : t; return np; };
   if (k === 'until') { while (key() !== a) { lim(); settle(); if (key() === a) break; const { G } = X, near = G.ents.find(e => !e.burrow && Math.hypot(e.x - G.p.x, e.y - G.p.y) < 40); if (near) fight(); else { const path = bfs(c => c === 54, 1); path && path.length > 1 ? toward(path[1]) : step(); } } return settle(); }
@@ -66,7 +66,7 @@ function run(st) {
   if (k === 'use' || k === 'door') {
     const f0 = JSON.stringify([X.S.open, X.S.flags, X.S.keys, X.S.hp]); let done = false;
     while (!done) {
-      lim(); settle(); if (key() !== K0) { if (k === 'door' && !(K0.startsWith(X.S.area) && Math.abs(X.S.x - K0.replace(/[a-z]+/, '').split(',')[0]) < 2)) return; if (k !== 'use' || a === 'C') { back(); continue; } if (!K0.startsWith(X.S.area) && !'12'.includes(a)) { back(); continue; } return; } const T = adj(a); if (!T.length) return; const near = X.G.ents.find(e => !e.burrow && Math.hypot(e.x - X.G.p.x, e.y - X.G.p.y) < 40); if (near) { fight(); continue; }
+      lim(); settle(); if (key() !== K0) { if (k === 'door' && !(K0.startsWith(X.S.area) && Math.abs(X.S.x - K0.replace(/[a-z]+/, '').split(',')[0]) < 2)) return; if (k !== 'use' || 'CD'.includes(a)) { back(); continue; } if (!K0.startsWith(X.S.area) && !'12'.includes(a)) { back(); continue; } return; } const T = adj(a); if (!T.length) return; const near = X.G.ents.find(e => !e.burrow && Math.hypot(e.x - X.G.p.x, e.y - X.G.p.y) < 40); if (near) { fight(); continue; }
       const nb = {}; for (const t of T) for (const [d, [dx, dy]] of Object.entries(V2)) { const x = t % 10 - dx, y = (t / 10 | 0) - dy; if (x >= 0 && y >= 0 && x < 10 && y < 8) nb[y * 10 + x] = d; }
       const path = bfs(c => c in nb, X.S.arm); if (!path) throw Error('no path ' + cur + ' ' + key() + '\n' + X.G.g.join('').match(/.{10}/g).join('\n')); if (path.length > 1) { toward(path[1]); continue; }
       const c = path[0], tx = c % 10 * 16 + 8, ty = (c / 10 | 0) * 16 + 5, p = X.G.p; if (Math.hypot(tx - p.x, ty - p.y) > 3) { step(Math.abs(tx - p.x) > Math.abs(ty - p.y) ? { x: Math.sign(tx - p.x) * .7 } : { y: Math.sign(ty - p.y) * .7 }); if (X.G.t % 7) continue; }

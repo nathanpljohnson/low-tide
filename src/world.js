@@ -15,7 +15,7 @@ const say = (lines, then, choices) => { G.dlg = { lines: [].concat(lines), i: 0,
 scr('pit', 0, 0, { s: '.' }, ['........', '........', '...,....', '........', '.....,..', '........'], { lock: 1, enter: 'arena' });
 scr('pit', 0, 1, { n: 'S', e: 'N' }, ['..#..#..', '..#..#..', '........', '........', '1.#..#,.', '..#..#..'], { gate: 'tam1', enter: 'wake', npc: { 1: { s: 'tam', talk: 'tam' } } });
 scr('pit', 1, 1, { w: '.', e: 'S' }, ['.o....o.', '........', '........', '........', '..#..#..', 'o.#1.#.C'], { gate: 'sword', chest: 'sword', npc: { 1: { s: 'guard', talk: 'sleeper' } } });
-scr('pit', 2, 1, { w: '.', e: '.' }, ['o......o', '...##...', '...##.g.', '..a.....', '...##...', 'o..##..f']);
+scr('pit', 2, 1, { w: '.', e: '.' }, ['o......o', '...##...', '...##.g.', '..a.....', '...##...', 'u..##..f'], { look: { u: 'cell11' } });
 scr('pit', 3, 1, { w: '.' }, ['.......~', '..1..2.~', '.......~', '.......~', '.......~', '.......~'], { enter: 'wall', npc: { 1: { s: 'merrow', if: () => !FL('wall') }, 2: { s: 'clerk', if: () => !FL('wall') } } });
 
 scr('flats', 0, 0, { e: '.', s: '.' }, ['........', '..,..k..', '.k......', '....,.a.', '..k...,.', 'k..a...k'], { enter: 'land' });
@@ -84,12 +84,17 @@ Object.assign(ITEM, {
 
 const EV = {
   wake() {
-    say(['Forty years ago the tide went out.', 'It never came back.', 'The harbour city of Sarrow still stands over the empty sea. Under the city there is a pit, and in the pit there is you.', 'Tam|Up, Twelve. They want you on the sand.']); S.flags.wake = 1;
+    say(['Forty years ago the tide went out. It never came back.', 'Tam|Up, Twelve. They want you on the sand.', 'Tam|It\'s a crab the size of a cart today. It can\'t steer. Be to one side, and let it meet the wall. Or let it meet somebody else.', 'The gate to the north grinds open.'], () => { S.flags.tam1 = 1; }); S.flags.wake = 1;
   },
   tam() {
+    if (FL('tamgone') && FL('tambread') && !FL('tamhalf')) return say(['Tam is still. His hand is open. There\'s half a loaf in it.', 'It\'s the bigger half. He never touched it.'], () => { S.flags.tamhalf = 1; S.bread += 2; sfx('item'); });
     if (FL('night')) return say(FL('tamgone') ? ['Tam is still. His hand is open.'] : ['Tam|...Go on. Before somebody remembers the door.']);
     S.flags.tam1 = 1;
-    say(['Tam|Listen, it\'s a crab the size of a cart today. It runs at you in a straight line and it can\'t steer.', 'Tam|So don\'t be brave. Be to one side. Let it meet the wall.', 'Tam|And when a thing flashes white, that\'s it making up its mind. Hit it right then and it falls to bits.', 'Tam|Funny, I\'ve known a lot of numbers down here. I never once met an Eleven.', 'The gate to the north grinds open.']);
+    const l = ['Tam|When a thing flashes white, that\'s it making up its mind. Hit it right then and it falls to bits.', 'Tam|Funny, I\'ve known a lot of numbers down here. I never once met an Eleven.'];
+    if (FL('tambread') || FL('tamno') || !S.bread) return say(l);
+    say([...l, 'You\'ve got one loaf. He hasn\'t got any. He isn\'t going to mention it.'], null, [
+      ['Give him your bread', () => { S.flags.tambread = 1; S.bread--; sfx('item'); say(['Tam|Don\'t be daft.', 'Tam|...Half, then. I\'ll keep you the other half.']); }],
+      ['Keep it', () => { S.flags.tamno = 1; say(['Tam|Good. Eat it if it goes badly out there.']); }]]);
   },
   arena() {
     if (FL('arena')) return;
@@ -97,13 +102,15 @@ const EV = {
     say(['They throw you a sword as you walk out. You throw it back when you\'re done. Those are the rules.', 'Tap the red button to swing. If you wait until the blue bar is full, the swing becomes a spin.']);
   },
   arenaDone() {
-    S.flags.arena = 1; S.flags.night = 1; S.arms = []; S.arm = null;
-    say(['The crowd makes the noise it makes. You throw the sword back.', 'Up in the stands, one person isn\'t cheering. They\'re writing something down.', 'Then it\'s dark, and you\'re in the cells, and they\'ve carried Tam back from his own fight.'], () => {
+    S.flags.arena = 1; S.flags.night = 1; S.arms = []; S.arm = null; cupful();
+    say(['Its shell is cracked right across, and there\'s a cupful of water in it. Real water. It\'s moving by itself.', 'Then it lights up. Three long flashes, slowly, one after another. And it runs away into the sand.', 'You look up, to see who else saw that. Everyone\'s busy cheering.', 'One person isn\'t. They\'re writing something down.', 'Then it\'s dark, and you\'re in the cells, and they\'ve carried Tam back from his own fight.'], () => {
       warp('pit', 0, 1, 2, 6);
       say(['Tam|Don\'t look at it. Look at me.', 'Tam|There\'s a woman on Lantern Hill, out on the flats. Orla Voss. She fought here and she walked out.', 'Tam|Tell her Tam still owes her a hat.', 'Tam|Twelve. The gate. Listen to the gate.', 'You listen. Every night of your life it has closed with two clicks.', 'Tonight there was one.'], () => { S.flags.tamgone = 1; });
     });
   },
-  sleeper() { say(['He\'s snoring. His boots are off, and lined up neatly.', 'On the bench beside him is a whole roast chicken, still hot, with one bite out of it.']); },
+  sleeper() { say(['He\'s snoring. His boots are off, and lined up neatly.', 'On the bench beside him is a whole roast chicken, still hot, with one bite out of it.'], null, FL('leg') || FL('noleg') ? null : [
+    ['Leave it', () => { S.flags.noleg = 1; say(['You leave it. He\'ll be in enough trouble in the morning.']); }],
+    ['Take a leg', () => { S.flags.leg = 1; S.hp = S.max; sfx('heal'); say(['It\'s the best thing you\'ve ever eaten. Your hearts fill up.']); }]]); },
   wall() {
     say(['Two men stand at the edge of the harbour wall, looking out at where the sea was.', 'Clerk|The tables say forty days, sir. Perhaps fewer.', 'Merrow|Then he had better be quick.', 'Clerk|And if he\'s like the last one?', 'Merrow|The last one was the best we ever had. That was the trouble with him.', 'They leave by the stairs. Boots are coming up behind you. Ahead there\'s only the edge.']); S.flags.wall = 1;
   },
@@ -123,7 +130,9 @@ const EV = {
   keel2() { say(['Net-mender|The further down you walk, the bigger they get. It\'s not magic. Down is where the last puddles were, so down is where everything went to eat everything else.', FL('juna') ? 'Net-mender|Hello again, Juna love. Is this a new one?' : 'Net-mender|Mind yourself.', FL('juna') ? 'Juna|A new friend. Yes.' : 'She goes back to her net.']); },
   keel3() { say(['Man with a cart|Every spring somebody orders forty loaves and a crate of lamp oil, paid in full, left on the step.', 'Man with a cart|I don\'t ask. You know what happens to people who ask? They stop getting an order for forty loaves.']); },
   shop() { shop('Innkeeper', 'What\'ll it be?', [['bread', 6], ['pick', 14], ['coat', 40]]); },
-  inn() { say(['Guest|I met a fighter in here, last spring. Big fellow, red scarf, laughed at everything.', 'Guest|He had a hook on a chain, and the girl with him was forever telling him which way to go.', 'Guest|He said he\'d come back and pay for my supper. He didn\'t seem like a liar.']); },
+  inn() { say(['Guest|I met a fighter in here, last spring. Big fellow, red scarf, laughed at everything.', 'Guest|He had a hook on a chain, and the girl with him was forever telling him which way to go.', 'Guest|He said he\'d come back and pay for my supper. He didn\'t seem like a liar.'], null, FL('supper') || S.act > 1 || S.shells < 6 ? null : [
+    ['Pay for his supper (6 shells)', () => { S.flags.supper = 1; S.shells -= 6; sfx('coin'); say(['You put six shells down on the bar, and go before he can turn round.']); }],
+    ['Say nothing', null]]); },
   cook() { say(['Cook|Shellbacks? Hard in front and soft behind. Get round them, or let them run into something.', 'Cook|A hammer will do it too. Then butter.']); },
   cookwife() { say(['Baker|There used to be a light down at the bottom of the slope. The Low Light. For ships.', 'Baker|I was a girl before I thought to ask. What kind of lighthouse gets built at the bottom of the sea?']); },
   kid() {
@@ -173,7 +182,7 @@ const EV = {
   }
 };
 function juna3(first) {
-  say([first, 'She takes you to the window. The great lamp of the Low Light is pointing straight down, into a hole with no bottom.', 'She covers it with her hand, and uncovers it. Three long flashes, into the dark.', 'You wait. Nothing. Then, a very long way down:', 'Three long flashes back.', 'Juna|My mother built this lighthouse, forty years ago. She went down there to ask it to stop.', 'Juna|That\'s her handwriting.'], null, [
+  say([first, 'She takes you to the window. The great lamp of the Low Light is pointing straight down, into a hole with no bottom.', 'She covers it with her hand, and uncovers it. Three long flashes, into the dark.', 'You wait. Nothing. Then, a very long way down:', 'Three long flashes back.', 'You\'ve seen that before. There was a cupful of it, in a crab.', 'Juna|My mother built this lighthouse, forty years ago. She went down there to ask it to stop.', 'Juna|That\'s her handwriting.'], null, [
     ['Take the lamp. "Walk with me, then."', () => finish('together')],
     ['Take the lamp. "I go alone. My road, this time."', () => finish('alone')]
   ]);

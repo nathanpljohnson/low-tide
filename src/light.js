@@ -70,6 +70,7 @@ function sky() {
 function lamps() {
   const L = [], fl = i => 1 + Math.sin(frame / 7 + i) * .05 + Math.sin(frame / 3.1 + i * 2) * .03, add = (x, y, r, c, k = 5) => L.push([x, y + 16, r, k, c]);
   G.g.forEach((c, i) => { const x = i % 10 * 16 + 8, y = (i / 10 | 0) * 16 + 8; if (c === 'f' || c === 'J') add(x, y - 1, 82 * fl(i), [1.25, .68, .28], 10); else if (c === 'l') add(x, y - 4, 74 * fl(i), [1.05, .82, .42], 11); else if (c === 'q' && !G.sw) add(x, y, 34, [.35, .6, .9], 10); });
+  for (const n of G.npcs) if (n.s === 'cuplit') add(n.x, n.y, 130, [.6, 1.15, 1.1]); else if (n.s === 'bottle') add(n.x, n.y, 26, [.12, .3, .28]);
   for (const f of G.fx) if (f.bolt) add(f.x, f.y, 90, [.8, .8, 1.1]); else if (f.ring) add(f.x, f.y, f.r * 1.2, [.35, .4, .5]); else if (f.beam) add(f.col || 80, f.row || 64, 110, [.9, .8, .5]);
   for (const s of G.shots) add(s.x, s.y, 30, s.el === 'boil' ? [1.1, .5, .2] : s.mine || s.el ? [.4, .7, 1.1] : [.5, .8, .3], 6);
   for (const e of G.ents) if (!e.burrow) { if (e.def && e.def.glow) add(e.x, e.y, 60, e.def.glow, 14); if (e.lit) add(e.x, e.y, 46, [1, .9, .4], 9); if (e.tell > 0) add(e.x, e.y, e.big ? 58 : 32, [.9, .22, .16], e.big ? 14 : 8); if (e.ice) add(e.x, e.y, 28, [.3, .6, .9], 9); if (['wisp', 'j', 'moth'].includes(e.k)) add(e.x, e.y, 26, [.4, .35, .6], 8); }
