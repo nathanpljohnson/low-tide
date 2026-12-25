@@ -2678,18 +2678,15 @@ function lamps() {
   if (G.p.atk && G.p.atk.full) add(G.p.x, G.p.y, 56, [.4, .7, 1], 8); if (G.p.cast) add(G.p.x, G.p.y, 60, [.3, .9, .8], 8);
   return L;
 }
-// Low Power Mode holds iPhones to 30 frames a second. If drawing less doesn't speed things up, put it all back.
-function easeOff() {
-  GL.warm = 0; GL.k = GL.k || 6; if (!GL.was) { GL.was = glSlow; GL.lux0 = lux; }
-  if (rich()) lux = false; else if (GL.k > 3) GL.k--; else if (!GL.cap && glSlow > GL.was - 3) { lux = GL.lux0; GL.k = 6; GL.cap = 1; }
-}
+// Low Power Mode holds iPhones to 30 frames a second (33 ms). That is fine, so only step in when it's slower than that.
+function easeOff() { GL.warm = 0; if (rich()) lux = false; else GL.k = Math.max(3, (GL.k || 6) - 1); }
 let lostAt = 0;
 function glLost(e) { if (e.target !== glc) return; e.preventDefault(); GL = D3 = LUX = null; glc.hidden = true; lostAt = performance.now(); }
 function glBack(e) { if (e.target === glc && !GL) { lostAt = 0; lightInit(); } }
 function glRetry() { if (!lostAt || performance.now() - lostAt < 1500) return; lostAt = performance.now(); const c = glc.cloneNode(); glc.replaceWith(c); lightInit(); if (GL) lostAt = 0; }
 function lightDraw() {
   if (!GL) { glRetry(); return false; } const { g } = GL; if (g.isContextLost()) return false;
-  const now = performance.now(); if (glLast && now - glLast < 200) { glSlow = glSlow * .98 + (now - glLast) * .02; if (glSlow > (GL.cap ? 40 : 27) && GL.warm > 240) easeOff(); } glLast = now; GL.warm = (GL.warm || 0) + 1;
+  const now = performance.now(); if (glLast && now - glLast < 200) { glSlow = glSlow * .98 + (now - glLast) * .02; if (glSlow > 40 && GL.warm > 240) easeOff(); } glLast = now; GL.warm = (GL.warm || 0) + 1;
   const k = Math.min(GL.k || 6, Math.max(2, Math.ceil(cvs.clientWidth * (window.devicePixelRatio || 1) / 160))); if (glc.width !== 160 * k) { glc.width = 160 * k; glc.height = 144 * k; }
   const bind = (n, t) => { g.activeTexture(g.TEXTURE0 + n); g.bindTexture(g.TEXTURE_2D, t); };
   bind(0, GL.art); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, cvs);
