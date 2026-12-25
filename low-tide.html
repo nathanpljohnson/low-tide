@@ -551,7 +551,7 @@ const tier = () => (AREA[S.area] || {}).tier || 0;
 function mk(k, x, y, extra) { const f = FOE[k]; return { k, f, x, y, hp: f.hp * (f.big ? 1 : 1 + tier() * .55), t: 30 + rnd(50), dir: [0, 1], stun: 0, tell: 0, act: 0, rec: 0, kx: 0, ky: 0, ice: 0, burrow: k === 'd' || k === 'Y', big: !!f.big, asleep: k === 'statue' || k === 'urn', ...extra }; }
 function mkBoss(id) { const d = BOSS[id]; FOE['!' + id] = { hp: d.hp, xp: d.xp || 14, big: 1, name: d.name, weak: d.weak, imm: d.imm, fly: d.fly }; return mk('!' + id, (d.at || [80, 40])[0], (d.at || [80, 40])[1], { def: d, id, t: 50 }); }
 function load() {
-  const m = MAPS[S.area][S.x + ',' + S.y], K = key(), p = G.p || {}; S.seen[K] = 1;
+  const m = MAPS[S.area][S.x + ',' + S.y], K = key(), p = G.p || {}; S.seen[K] = 1; S.past = S.past || [K];
   G = { m, g: [...m.g], ents: [], npcs: [], shots: [], fx: [], drops: [], haz: [], dirty: 1, shake: 0, stop: 0, will: 1, p: { x: S.px, y: S.py, d: p.d || 's', inv: 40, kx: 0, ky: 0, walk: 0 }, trail: [], mate: 300, t: 0, dlg: null };
   G.g.forEach((c, i) => {
     const x = i % 10 * 16 + 8, y = (i / 10 | 0) * 16 + 8;
@@ -564,6 +564,12 @@ function load() {
   if (m.boss && !FL(m.boss[1])) { G.ents.push(FOE[m.boss[0]] && 'XYZ'.includes(m.boss[0]) ? mk(m.boss[0], 80, 40) : mkBoss(m.boss[0])); if (m.intro && !FL('_i' + m.boss[1])) { S.flags['_i' + m.boss[1]] = 1; EV[m.intro](); } }
   if (m.enter && !FL(m.enter)) EV[m.enter]();
 }
+// The original's rule: a room you emptied stays empty until you've been in four others since. Leave anything alive and it all comes back.
+function emptied(K, m) {
+  const d = S.dead[K] || [], i = (S.past || []).indexOf(K); if (i < 0 || i > 3) return false;
+  return m.g.every((c, j) => !ENT.includes(c) || d.includes(j)) && (m.foes || []).every((f, n) => d.includes(100 + n));
+}
+function revisit() { const K = key(); if (!emptied(K, MAPS[S.area][S.x + ',' + S.y])) delete S.dead[K]; S.past = [K, ...(S.past || []).filter(k => k !== K)].slice(0, 4); }
 function addFoe(k, x, y, i) { if (!(S.dead[key()] || []).includes(i)) { const e = mk(k, x, y); e.i = i; G.ents.push(e); } }
 const inside = c => G.ents.some(e => e.ice > 0 && (e.y / 16 | 0) * 10 + (e.x / 16 | 0) === c);
 function gates(quiet) {
@@ -571,12 +577,12 @@ function gates(quiet) {
   const ok = m.gate ? FL(m.gate) : m.g.includes('q') ? G.sw : m.g.includes('B') ? !g.includes('B') : m.g.includes('z') ? m.g.every((c, i) => c !== 'z' || g[i] === 'X' || inside(i)) : !G.ents.length && G.t > 5;
   g.forEach((c, i) => { if ((c === 'S' && ok) || (c === 'N' && FL('night'))) { g[i] = '.'; S.open[key() + ':' + i] = 1; G.dirty = 1; if (!quiet) sfx('door'); } });
 }
-function warp(a, x, y, tx, ty, d) { Object.assign(S, { area: a, x, y, px: tx * 16 + 8, py: ty * 16 + 5 }); const p = G.p || {}; load(); G.fade = 20; G.p.d = d || p.d || 's'; }
+function warp(a, x, y, tx, ty, d) { Object.assign(S, { area: a, x, y, px: tx * 16 + 8, py: ty * 16 + 5 }); revisit(); const p = G.p || {}; load(); G.fade = 20; G.p.d = d || p.d || 's'; }
 function edge(d) {
   const [dx, dy] = V[d], nx = S.x + dx, ny = S.y + dy, n = MAPS[S.area][nx + ',' + ny]; if (!n) return;
   const p = G.p; S.x = nx; S.y = ny; S.px = dx ? (dx > 0 ? 8 : 152) : p.x; S.py = dy ? (dy > 0 ? 6 : 118) : p.y;
   for (const i of { n: [74, 75], s: [4, 5], e: [30, 40], w: [39, 49] }[d]) if ('kKARDSNQI'.includes(n.g[i])) S.open[key() + ':' + i] = 1;
-  load(); G.slide = { d, t: 16 }; G.p.d = d;
+  revisit(); load(); G.slide = { d, t: 16 }; G.p.d = d;
 }
 const at = (x, y) => x < 0 || y < 0 || x >= 160 || y >= 128 ? '' : G.g[(y / 16 | 0) * 10 + (x / 16 | 0)];
 const FLY = new Set('~Wh');
@@ -645,7 +651,7 @@ function target() {
 }
 function smash(i) { const q = G.m.g[i] === 'Q'; clear(i); for (const j of [[4, 5], [74, 75], [30, 40], [39, 49]].find(a => a.includes(i)) || []) if ('RQ'.includes(G.g[j])) clear(j); G.shake = 8; sfx(q ? 'secret' : 'star'); puff(i % 10 * 16 + 8, (i / 10 | 0) * 16 + 8, '#a090a8', 16, 2); }
 function rest() {
-  S.hp = S.max; S.mp = S.mmax; S.asked = 0; S.dead = {}; sfx('save'); puff(G.p.x, G.p.y, '#ffb050', 12); const K = key(); if (!S.fires.some(f => f[0] === K)) S.fires.push([K, S.area, S.x, S.y, G.p.x / 16 | 0, G.p.y / 16 | 0, G.m.name || AREA[S.area].name]);
+  S.hp = S.max; S.mp = S.mmax; S.asked = 0; sfx('save'); puff(G.p.x, G.p.y, '#ffb050', 12); const K = key(); if (!S.fires.some(f => f[0] === K)) S.fires.push([K, S.area, S.x, S.y, G.p.x / 16 | 0, G.p.y / 16 | 0, G.m.name || AREA[S.area].name]);
   const l = [FL('fire') ? 'You rest. Everything full.' : 'A campfire. Nobody around, but the kettle\'s warm. You rest, and your hearts fill up.']; S.flags.fire = 1;
   if (!FL('travel') || S.fires.length < 2) return say(l);
   say(l, null, [['Stay here', null], ...S.fires.filter(f => f[0] !== K).slice(-5).map(f => ['Walk to ' + f[6], () => warp(f[1], f[2], f[3], f[4], f[5])])]);
@@ -2879,7 +2885,7 @@ function wide() {
 }
 function crowd() {
   const was = D3.cards; D3.cards = []; for (const k in MAPS[S.area]) {
-    const [x, y] = k.split(',').map(Number); if ((x === S.x && y === S.y) || !S.seen[S.area + k]) continue; const m = MAPS[S.area][k], ox = (x - S.x) * 160, oz = (y - S.y) * 128, dead = S.dead[S.area + k] || [], put = (s, X, Y, i) => { if (!s) return; const w = s.width, h = s.height, q = i * 1.7 + x * 3 + y, dx = Math.sin(frame / 90 + q) * 5, dy = Math.cos(frame / 130 + q) * 3; stand(w + 2, h + 2, X + dx, Y + h / 2, Y + 3 + dy, 3, () => X2.drawImage(s, Math.round(X + dx - w / 2), Math.round(Y - h / 2 + 2))); const c = D3.cards[D3.cards.length - 1]; if (c) { c.x += ox; c.z += oz; c.lz = -400; } };
+    const [x, y] = k.split(',').map(Number); if ((x === S.x && y === S.y) || !S.seen[S.area + k]) continue; const m = MAPS[S.area][k], ox = (x - S.x) * 160, oz = (y - S.y) * 128, dead = emptied(S.area + k, m) ? S.dead[S.area + k] || [] : [], put = (s, X, Y, i) => { if (!s) return; const w = s.width, h = s.height, q = i * 1.7 + x * 3 + y, dx = Math.sin(frame / 90 + q) * 5, dy = Math.cos(frame / 130 + q) * 3; stand(w + 2, h + 2, X + dx, Y + h / 2, Y + 3 + dy, 3, () => X2.drawImage(s, Math.round(X + dx - w / 2), Math.round(Y - h / 2 + 2))); const c = D3.cards[D3.cards.length - 1]; if (c) { c.x += ox; c.z += oz; c.lz = -400; } };
     m.g.forEach((c, i) => { const X = i % 10 * 16 + 8, Y = (i / 10 | 0) * 16 + 8; if (ENT.includes(c) && !dead.includes(i)) put(look({ k: c }), X, Y, i); else if (/\d/.test(c)) { const n = m.npc[c]; if (!n.if || n.if()) put(SP[n.s] && (SP[n.s].s ? SP[n.s].s[0] : SP[n.s]), X, Y, i); } else if (c === 'f') { stand(12, 16, X, Y + 8, Y + 1, 2, () => { box(X - 4, Y - 2, 8, 10, PAL.o); box(X - 2, Y + 2, 4, 6, PAL.y); }, 3, 0); const q = D3.cards[D3.cards.length - 1]; if (q) { q.x += ox; q.z += oz; } } });
     (m.foes || []).forEach(([c, X, Y], n) => { if (!dead.includes(100 + n)) put(look({ k: c }), X * 16 + 8, Y * 16 + 8, n); });
   } D3.far = D3.cards; D3.cards = was;
