@@ -35,7 +35,9 @@ function bounce(bind, run, pos, col) {
   bind(9, up); run(X.gather, X.gi, u => g.uniform1i(u.up, 9)); bind(2, null); bind(9, null); bind(8, X.gi.t);
 }
 function mist(run, amb) { const { g } = GL; run(LUX.fogp, LUX.fog, u => { g.uniform1i(u.lit, 2); g.uniform1i(u.occ, 1); g.uniformMatrix3fv(u.inv, false, cam.inv); g.uniform3f(u.eye, ...cam.E); g.uniform3f(u.base, ...amb.map(c => c * 1.05 + .34)); g.uniform1f(u.T, frame / 60); const b = shaft(); g.uniform4f(u.beam, b ? b[0] : 0, b ? b[1] : 0, 15, b ? .36 : 0); g.uniform1f(u.amt, Math.max(0, 1 - pull * 3) * (S.area === 'back' ? .3 : outside() ? .42 : .7)); }); }
-const wetness = () => outside() ? (S.area === 'back' ? 0 : 1) : G.g.some(c => 'Ww'.includes(c)) ? .8 : 0;
+// The sea left forty years ago: high ground is dry, low ground only a little damp.
+const WET = { shore: 1, night: 1, bed: 1 };
+const wetness = () => outside() ? WET[S.area] || (S.area === 'flats' && S.y > 1 ? S.act > 2 ? .4 : .2 : 0) : G.g.some(c => 'Ww'.includes(c)) ? .8 : 0;
 let shaftAt = null, shaftOf = '';
 function shaft() {
   const k = key(); if (k === shaftOf) return shaftAt; shaftOf = k; shaftAt = null; if (outside() || G.g.some(c => 'fJl'.includes(c))) return null;
