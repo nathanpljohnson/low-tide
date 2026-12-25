@@ -195,4 +195,4 @@ function loop(t) {
   draw(); handDraw(); surround(); overlay(); if (frame % 4 === 0) labels();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (AC) AC.suspend(); } else if (AC) AC.resume(); });
-feel(); makeArt(); tdart(); outfit(); lightInit(); document.addEventListener('webglcontextlost', e => { e.preventDefault(); GL = null; if (glc) glc.hidden = true; }, true); requestAnimationFrame(loop); if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+feel(); makeArt(); tdart(); outfit(); lightInit(); document.addEventListener('webglcontextlost', glLost, true); document.addEventListener('webglcontextrestored', glBack, true); requestAnimationFrame(loop); if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
