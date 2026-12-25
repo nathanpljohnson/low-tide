@@ -152,7 +152,7 @@ function pressB() {
 }
 function cast(s) {
   const p = G.p, [a, b] = V[p.d], o = { el: s }, live = G.ents.filter(e => !e.burrow);
-  if (s === 'mend') { S.hp = Math.min(S.max, S.hp + 4 + S.st.wis); sfx('mend'); puff(p.x, p.y, '#7fe08a', 14); }
+  if (s === 'mend') { S.hp = Math.min(S.max, S.hp + 4 + S.st.wis); sfx('mend'); puff(p.x, p.y, '#7fe08a', 14); if (S.flags.a3_oddgone) pop(p.x, p.y - 14, ['Perfectly good.', 'Closed never.', 'Mind the lid.'][rnd(3) | 0]); }
   if (s === 'rime' || s === 'boil') { const e = live.filter(e => (e.x - p.x) * a + (e.y - p.y) * b > 0).sort((m, n) => hyp(m.x - p.x, m.y - p.y) - hyp(n.x - p.x, n.y - p.y))[0], q = e ? Math.atan2(e.y - p.y, e.x - p.x) : Math.atan2(b, a); G.shots.push({ x: p.x, y: p.y, vx: Math.cos(q) * 2.6, vy: Math.sin(q) * 2.6, t: 90, mine: 1, el: s }); sfx(s === 'rime' ? 'freeze' : 'burn'); }
   if (s === 'spark') { sfx('spark'); let x = p.x, y = p.y; for (const e of live.sort((m, n) => hyp(m.x - p.x, m.y - p.y) - hyp(n.x - p.x, n.y - p.y)).slice(0, 3)) { G.fx.push({ bolt: [x, y, e.x, e.y], x, y, t: 12 }); x = e.x; y = e.y; hurt(e, 2.4 * mag(), o, p.x, p.y); if (G.dlg) return; } G.g.forEach((c, i) => { if (c === 'q') crystal(); }); }
   if (s === 'hush') { sfx('bell'); ring(p.x, p.y, 80, '#c8a0f0'); for (const e of live) { e.stun = Math.max(e.stun, e.big ? 60 : 200 + 30 * S.st.wis); e.tell = e.act = 0; } }

@@ -2,7 +2,7 @@ import hashlib, json, os, re, struct, zlib
 from pathlib import Path
 R = Path(__file__).parent; src = Path(os.environ.get('LT_SRC', R / 'src')); dist = Path(os.environ.get('LT_OUT', R / 'dist'))
 rd = lambda n: (src / n).read_text()
-html = rd('index.html').replace('/*CSS*/', rd('style.css')).replace('/*JS*/', '\n'.join(rd(n + '.js') for n in ['audio', 'engine', 'world', *[f'act{n}' for n in range(2, 5)], 'giant', 'art', 'art2', 'light', 'deep', 'glow', 'mood', 'soul', 'hands', 'ui'] if (src / f'{n}.js').exists()))
+html = rd('index.html').replace('/*CSS*/', rd('style.css')).replace('/*JS*/', '\n'.join(rd(n + '.js') for n in ['audio', 'engine', 'world', *[f'act{n}' for n in range(2, 5)], 'tides', 'giant', 'art', 'art2', 'light', 'deep', 'glow', 'mood', 'soul', 'hands', 'ui'] if (src / f'{n}.js').exists()))
 (dist / 'index.html').write_text(html); (dist / 'low-tide.html').write_text(html)
 (dist / 'manifest.json').write_text(json.dumps({'name': 'Low Tide', 'short_name': 'Low Tide', 'start_url': './', 'display': 'standalone', 'background_color': '#17131f', 'theme_color': '#17131f', 'icons': [{'src': 'icon.png', 'sizes': '180x180', 'type': 'image/png'}]}))
 ver = hashlib.sha256(html.encode()).hexdigest()[:10]

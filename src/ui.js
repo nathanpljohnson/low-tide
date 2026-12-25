@@ -63,7 +63,7 @@ function drawHero(bare) {
   if (G.over) { X2.save(); X2.translate(Math.round(x), Math.round(y)); X2.rotate(Math.PI / 2); X2.drawImage(SP.hero.s[0], -8, -8); X2.restore(); return; }
   if (p.d === 'n' && !bare) weapon(); human('hero', p.d, x, y, f); if (p.d !== 'n' && !bare) weapon();
 }
-function drawNpc(n) { if (n.s === 'pet') X2.drawImage(SP.pet, n.x - 8, n.y - 8 - (frame / 20 | 0) % 2); else { const dx = G.p.x - n.x, dy = G.p.y - n.y, d = hyp(dx, dy) > 40 ? 's' : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : dy > 0 ? 's' : 'n'; if (SP[n.s] && !SP[n.s].s) X2.drawImage(SP[n.s], Math.round(n.x - SP[n.s].width / 2), Math.round(n.y + 8 - SP[n.s].height - (frame / 30 | 0) % 2)); else human(SP[n.s] ? n.s : 'man', d, n.x, n.y, 0); } }
+function drawNpc(n) { if (n.s === 'pet') X2.drawImage(SP.pet, n.x - 8, n.y - 8 - (frame / 20 | 0) % 2); else { const dx = G.p.x - n.x, dy = G.p.y - n.y, d = hyp(dx, dy) > 40 ? 's' : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : dy > 0 ? 's' : 'n'; if (SP[n.s] && !SP[n.s].s) X2.drawImage(SP[n.s], Math.round(n.x - SP[n.s].width / 2), Math.round(n.y + 8 - SP[n.s].height - (n.still ? 0 : (frame / 30 | 0) % 2))); else human(SP[n.s] ? n.s : 'man', d, n.x, n.y, 0); } }
 function drawDrop(d) { const y = d.y + Math.sin(frame / 9) * 1.5; if (d.k === 'm') { box(d.x - 2, y - 3, 4, 7, PAL.k); box(d.x - 1, y - 2, 3, 5, PAL.t); } else if (d.k === 'h') { box(d.x - 3, y - 2, 7, 3, PAL.r); box(d.x - 2, y + 1, 5, 1, PAL.r); box(d.x - 1, y + 2, 3, 1, PAL.r); box(d.x, y - 2, 1, 1, PAL.k); } else { box(d.x - 3, y - 2, 6, 5, PAL.k); box(d.x - 2, y - 1, 4, 3, PAL.w); box(d.x - 1, y - 1, 1, 3, PAL.o); } }
 function drawShot(s) { box(s.x - 3, s.y - 3, 6, 6, PAL.k); box(s.x - 2, s.y - 2, 4, 4, s.el === 'boil' ? PAL.o : s.mine ? '#8fd4ff' : '#d8f060'); if (s.el) box(s.x - s.vx * 2 - 1, s.y - s.vy * 2 - 1, 3, 3, s.el === 'boil' ? PAL.y : '#fff'); }
 function drawFx() {
@@ -195,4 +195,4 @@ function loop(t) {
   draw(); handDraw(); surround(); overlay(); if (frame % 4 === 0) labels();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (AC) AC.suspend(); } else if (AC) AC.resume(); });
-feel(); makeArt(); outfit(); lightInit(); document.addEventListener('webglcontextlost', e => { e.preventDefault(); GL = null; if (glc) glc.hidden = true; }, true); requestAnimationFrame(loop); if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+feel(); makeArt(); tdart(); outfit(); lightInit(); document.addEventListener('webglcontextlost', e => { e.preventDefault(); GL = null; if (glc) glc.hidden = true; }, true); requestAnimationFrame(loop); if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

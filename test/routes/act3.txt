@@ -233,6 +233,31 @@ use f
 exit n
 clear
 flag a3_merrow
+flag a3_gone
 use 1 0
 door F
+exit s
+clear
+exit s
+exit w
+door E
+// under the pit
+expect sand0,0
+use 1 0
+use 2 1
+use f
+exit e
+clear
+exit e
+clear
+flag a3_oddgone
+exit w
+exit w
+use 1 0
+use 2 1
+door E
+exit e
+exit n
+clear
+exit n
 flag a3_end

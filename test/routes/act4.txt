@@ -87,6 +87,19 @@ clear
 use Q
 use C
 exit s
+// the shallows
+expect low2,0
+use 1 0
+exit w
+exit w
+use 1 0
+flag a4_rope
+exit e
+exit e
+use 1 0
+flag a4_back
+door E
+expect bed3,2
 use x
 use f
 arm star
